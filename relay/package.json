@@ -1,0 +1,13 @@
+{
+  "name": "ultravex-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebSocket to TCP bridge so the ULTRAVEX web launcher can reach real Minecraft servers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

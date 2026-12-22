@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>ULTRAVEX Web Launcher — Minecraft in your browser</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23172027'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%2338d97b'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%237ee787'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%231f9c5c'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%23c7f9d6'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+  <div id="errbar" class="errbar hidden"></div>
+
+  <!-- ============================ LAUNCHER ============================ -->
+  <main id="launcher" class="screen">
+    <header class="brand">
+      <div class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <h1>ULTRAVEX <em>WEB LAUNCHER</em></h1>
+        <p class="made-by">Made By <b>ULTRAVEX</b> &amp; <b>MRSERAJ_YT</b></p>
+      </div>
+      <div class="brand-stats">
+        <div class="stat"><span id="statFps">--</span><small>FPS</small></div>
+        <div class="stat"><span id="statChunks">0</span><small>CHUNKS</small></div>
+      </div>
+    </header>
+
+    <div class="launcher-grid">
+
+      <!-- ---------------------------- PLAY ---------------------------- -->
+      <section class="panel span2">
+        <h2>Play <span class="h2-note">1.8 &rarr; 1.21.11</span></h2>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Username</span>
+            <input id="username" type="text" maxlength="16" spellcheck="false" value="Steve">
+          </label>
+          <label class="field">
+            <span>Version</span>
+            <select id="version"></select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Server address</span>
+          <input id="serverAddr" type="text" spellcheck="false" placeholder="play.example.com:25565" value="localhost:25565">
+        </label>
+
+        <label class="field">
+          <span>Relay / bridge URL <i class="tag" id="relayTag">ws</i></span>
+          <input id="relay" type="text" spellcheck="false" placeholder="ws://localhost:8081" value="ws://localhost:8081">
+        </label>
+        <p class="hint">
+          A browser is not allowed to open raw TCP sockets, so the launcher tunnels the exact same
+          Minecraft packets through the small relay in <code>relay/</code>. Start it once, then any
+          normal server address works — no <code>wss://</code> server-side plugin, no modded server.
+        </p>
+
+        <div class="server-head">
+          <span>Servers</span>
+          <button class="mini" id="btnAddServer" type="button">+ Add</button>
+        </div>
+        <ul id="serverList" class="server-list"></ul>
+
+        <div class="actions">
+          <button id="btnConnect" class="btn primary" type="button">Connect</button>
+          <button id="btnDemo" class="btn" type="button">Offline World</button>
+          <button id="btnPing" class="btn ghost" type="button">Ping</button>
+        </div>
+        <div id="status" class="status">Idle</div>
+      </section>
+
+      <!-- ---------------------------- MODS ---------------------------- -->
+      <section class="panel">
+        <h2>Performance Mods <span class="h2-note">auto-tuned</span></h2>
+        <div id="modList" class="mods"></div>
+        <div class="preset-row">
+          <button class="mini" data-preset="potato" type="button">Potato PC</button>
+          <button class="mini" data-preset="balanced" type="button">Balanced</button>
+          <button class="mini" data-preset="fps" type="button">Max FPS</button>
+        </div>
+      </section>
+
+      <!-- -------------------------- SETTINGS -------------------------- -->
+      <section class="panel">
+        <h2>Settings</h2>
+        <div id="settingsList" class="settings"></div>
+      </section>
+
+      <!-- ------------------------ PHONE BUTTONS ----------------------- -->
+      <section class="panel">
+        <h2>Phone Buttons</h2>
+        <label class="switch">
+          <input type="checkbox" id="touchToggle">
+          <span>On-screen controls (mobile)</span>
+        </label>
+        <p class="hint small">
+          Playing on a phone or tablet? Turn this on to get a joystick, jump/sneak and custom
+          buttons. Add your own button, then drag it anywhere on screen in-game.
+        </p>
+        <div id="touchList" class="touch-list"></div>
+        <div class="actions tight">
+          <button id="btnAddButton" class="btn small" type="button">+ Add Button</button>
+          <button id="btnEditTouch" class="btn small ghost" type="button">Arrange</button>
+          <button id="btnResetTouch" class="btn small ghost" type="button">Reset</button>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="foot">
+      <span>Made By <b>ULTRAVEX</b> &amp; <b>MRSERAJ_YT</b></span>
+      <span class="dot">&bull;</span>
+      <span>WebGL2 voxel engine</span>
+      <span class="dot">&bull;</span>
+      <span>1.8 &ndash; 1.21.11</span>
+    </footer>
+  </main>
+
+  <!-- ============================== GAME ============================== -->
+  <section id="game" class="screen hidden">
+    <canvas id="canvas"></canvas>
+
+    <div id="hud" class="hud">
+      <div class="crosshair" id="crosshair"></div>
+
+      <div class="hud-top">
+        <div class="hud-chip" id="hudFps">0 fps</div>
+        <div class="hud-chip" id="hudPos">0 0 0</div>
+        <div class="hud-chip" id="hudServer">offline</div>
+        <div class="hud-chip" id="hudDebug">–</div>
+        <div class="hud-chip" id="hudFly"></div>
+      </div>
+
+      <div class="chat" id="chatLog"></div>
+
+      <div class="hotbar" id="hotbar"></div>
+
+      <div class="hud-brand">ULTRAVEX &amp; MRSERAJ_YT</div>
+    </div>
+
+    <div id="touchLayer" class="touch-layer"></div>
+
+    <div id="chatBar" class="chat-bar hidden">
+      <input id="chatInput" type="text" maxlength="256" placeholder="Say something or /command…" autocomplete="off">
+      <button id="chatSend" class="btn small primary" type="button">Send</button>
+    </div>
+
+    <div id="pause" class="overlay hidden">
+      <div class="dialog">
+        <h3>Game Menu</h3>
+        <p class="dialog-sub">Made By ULTRAVEX &amp; MRSERAJ_YT</p>
+        <button class="btn primary" id="btnResume" type="button">Back to Game</button>
+        <button class="btn" id="btnPauseTouch" type="button">Phone Buttons: <b id="pauseTouchState">off</b></button>
+        <button class="btn" id="btnPauseSettings" type="button">Settings &amp; Mods</button>
+        <button class="btn danger" id="btnDisconnect" type="button">Disconnect</button>
+      </div>
+    </div>
+
+  </section>
+
+  <div id="loading" class="overlay hidden">
+    <div class="dialog loading">
+      <div class="loader-blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 id="loadingTitle">Connecting…</h3>
+      <p id="loadingSub">Made By ULTRAVEX &amp; MRSERAJ_YT</p>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
